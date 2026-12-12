@@ -12,19 +12,19 @@ This research implementation converts a regulation into an executable compliance
 
 ## Method
 
-```mermaid
-flowchart LR
-    R["Local regulation tree"] --> G["Generate, verify, refine"]
-    G --> C["Executable rule scaffold"]
-    C --> Q["Ground checklist in case evidence"]
-    E["Case description"] --> Q
-    Q --> V["Execute rules and report predicted violations"]
-```
+### 1. Regulation-to-code
 
-1. **Regulation-to-code** ([paper Fig. 2: overview](https://arxiv.org/html/2609.19199v1/overview.png), [paper §3.1 / Fig. 3: rule template](https://arxiv.org/html/2609.19199v1#S3.SS1)). The generator proposes an article-level rule, and the verifier and regenerator check and revise it. The template separates **when the provision applies**, **what satisfies it**, and **what follows from that decision**. The pipeline renders these rules as executable Python with named checklist variables.
-2. **Case-grounded checklist refinement** ([paper Fig. 4](https://arxiv.org/html/2609.19199v1/images/checklist_reformulation.png)). The refiner turns abstract checklist items into evidence questions about **who**, **what**, **where**, and **when**. The runner combines their true, false, or unknown judgments and executes the rule scaffold. For example, evidence that a disclosure occurred does not by itself establish that it occurred on time.
+[![Figure 2. Overview of Code-as-Auditor, from regulation-to-code to case-grounded checklist refinement](https://arxiv.org/html/2609.19199v1/overview.png)](https://arxiv.org/html/2609.19199v1/overview.png)
 
-The figures containing worked regulatory examples are linked to the paper rather than copied into this repository.
+**Fig. 2 · Overall workflow.** The top row shows how a generator proposes a rule and a verifier guides revisions before it becomes executable Python. The [rule template in Fig. 3](https://arxiv.org/html/2609.19199v1#S3.SS1) separates **when the provision applies**, **what satisfies it**, and **what follows from that determination**. The bottom row shows how those rules are evaluated on a concrete case.
+
+### 2. Case-grounded checklist refinement
+
+<p align="center"><a href="https://arxiv.org/html/2609.19199v1/images/checklist_reformulation.png"><img src="https://arxiv.org/html/2609.19199v1/images/checklist_reformulation.png" width="620" alt="Figure 4. Checklist decomposition by personal, material, temporal, and spatial scope, followed by case grounding"></a></p>
+
+**Fig. 4 · From a checklist item to case-specific evidence.** The refiner decomposes an abstract item into questions about **who**, **what**, **when**, and **where**. For each aspect it checks the case evidence; the runner combines the resulting true, false, or unknown judgments and executes the scaffold. The example distinguishes whether a disclosure occurred from whether it occurred on time.
+
+Figures are displayed from the [paper's arXiv version](https://arxiv.org/html/2609.19199v1); the underlying processed regulatory inputs are not included in this repository.
 
 ## PIPA evaluation dataset
 

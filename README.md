@@ -78,5 +78,3 @@ The case is synthetic, and no particular legal outcome is asserted for this onli
   url       = {https://doi.org/10.1145/3799682.3840569}
 }
 ```
-
-No open-source license is granted by this snapshot. Confirm the release license and data permissions before public redistribution.

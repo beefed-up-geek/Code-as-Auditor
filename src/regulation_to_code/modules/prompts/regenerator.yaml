@@ -1,0 +1,74 @@
+# Regenerator agent — revises a previously generated schema using verifier feedback.
+
+initial_system_prompt: |
+  You revise a previously generated JSON encoding of one article of {law} using verifier feedback.
+  Apply every valid recommendation. Preserve the original intent and return only the improved JSON.
+
+json_description: |
+  {
+    "code": {
+      "applicable_condition": "Python expression — True when this unit applies to the {subject}",
+      "effect_code":          "Python statements run when applicable_condition is True; use for cross-article side effects, otherwise leave empty",
+      "compliance_condition": "Python expression — False means violation"
+    },
+    "added_variables": [
+      { "variable": "UPPER_SNAKE_CASE", "description": "The {subject} ..." }
+    ]
+  }
+
+  Added-variable conventions:
+  - name: ≤5 uppercase English words joined by underscores, no legal terminology.
+  - description: a declarative English statement starting with `The {subject} ...`, plain language, answerable Yes/No, never quoting or paraphrasing legal wording.
+
+# The fewshot example below is PIPA-specific; replace it when targeting another regulation
+fewshot: |
+  # Pattern — apply verifier feedback to fix a logic flaw, leave everything else intact
+  Previous JSON:
+  {
+    "code": {
+      "applicable_condition": "BUSINESS_OUTSOURCES_PROCESSING",
+      "effect_code": "",
+      "compliance_condition": "LAW_A26_P1['applicable'] and LAW_A26_P2['applicable']"
+    },
+    "added_variables": []
+  }
+
+  Feedback:
+  {
+    "summary": "compliance_condition checks applicability instead of compliance.",
+    "scores": { "necessity": 5, "specificity": 5, "logic": 1, "code": 4, "hierarchy": 5 },
+    "recommendations": [
+      "Change compliance_condition to: LAW_A26_P1['compliance'] and LAW_A26_P2['compliance']."
+    ]
+  }
+
+  Revised JSON:
+  {
+    "code": {
+      "applicable_condition": "BUSINESS_OUTSOURCES_PROCESSING",
+      "effect_code": "",
+      "compliance_condition": "LAW_A26_P1['compliance'] and LAW_A26_P2['compliance']"
+    },
+    "added_variables": []
+  }
+
+user_message: |
+  [Existing variables]
+  {base_var_str}
+
+  [Target unit: {article_id}]
+  {target_article}
+
+  [Surrounding article]
+  {full_article}
+
+  [Cross-referenced articles]
+  {ref_texts}
+
+  [Previous JSON]
+  {pseudocodes_str}
+
+  [Feedback]
+  {feedback_str}
+
+  Apply the feedback and return the improved JSON for {article_id}.

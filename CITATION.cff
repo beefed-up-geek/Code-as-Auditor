@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the accompanying paper."
+title: "Code-as-Auditor"
+type: software
+authors:
+  - family-names: Kim
+    given-names: Jisoo
+  - family-names: Kwack
+    given-names: Taeyoon
+  - family-names: Jang
+    given-names: Jinwoo
+  - family-names: Kim
+    given-names: Woo Kyung
+  - family-names: Woo
+    given-names: Honguk
+preferred-citation:
+  type: conference-paper
+  title: "Code-as-Auditor: Executable Compliance Reasoning via Regulation-to-Code"
+  authors:
+    - family-names: Kim
+      given-names: Jisoo
+    - family-names: Kwack
+      given-names: Taeyoon
+    - family-names: Jang
+      given-names: Jinwoo
+    - family-names: Kim
+      given-names: Woo Kyung
+    - family-names: Woo
+      given-names: Honguk
+  collection-title: "Proceedings of the 35th ACM International Conference on Information and Knowledge Management"
+  year: 2026
+  doi: "10.1145/3799682.3840569"
+  url: "https://doi.org/10.1145/3799682.3840569"

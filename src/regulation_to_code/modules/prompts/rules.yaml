@@ -1,0 +1,14 @@
+# Shared encoding rules used by all three agent roles.
+# Inserted into each role's system prompt as the `{domain_specific_rules}` slot
+# (see `template.txt`). `{subject}` is substituted at chain-build time from
+# `config.yaml -> subject`.
+
+body: |
+  - Every Article/Paragraph/Subparagraph/Item has two state variables:
+    `applicable` (True/False) and `compliance` (True/False).
+  - Reference any legal unit as LAW_X['applicable'] or LAW_X['compliance'].
+  - If applicable_condition evaluates to False, the unit is skipped and not evaluated.
+  - A higher-level unit must NOT reference applicability or compliance of its lower-level units.
+  - Cross-article side effects belong in effect_code, not in compliance_condition.
+  - An added variable represents an atomic, observable attribute of the {subject}.
+    It may be True, False, or None when the value cannot be inferred — the code must handle None explicitly.

@@ -1,0 +1,9 @@
+# Default OpenAI model configuration. Export OPENAI_API_KEY before running.
+# For another OpenAI-compatible provider, set model and base_url in a local
+# config, and optionally set api_key_env to the name of its key variable.
+llm:
+  refiner:
+    model:   "gpt-5-mini"
+
+# Respondent / Compliance Evaluation Target
+subject: "target organization"

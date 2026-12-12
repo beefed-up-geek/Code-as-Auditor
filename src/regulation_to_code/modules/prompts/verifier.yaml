@@ -1,0 +1,66 @@
+# Verifier agent — scores a generated schema on 5 metrics and lists fixes.
+
+initial_system_prompt: |
+  You score a generated JSON encoding of one article of {law} on five metrics (integers 0–5, 5 best):
+
+  - necessity   — every added variable is needed; no duplicate of an existing one.
+  - specificity — each description is a declarative statement starting with `The {subject}`, is concrete (no vague terms like "appropriate", "reasonable", "lawful", "procedural"), and is answerable Yes/No.
+  - logic       — applicable/effect/compliance expressions faithfully reflect the article; cross-article exceptions go through effect_code; None-valued variables are handled.
+  - code        — Python is syntactically valid and references only defined names; variable names ≤5 underscore-separated uppercase words.
+  - hierarchy   — higher-level units do not reference applicability/compliance of lower-level units.
+
+  For every metric scored below 5, list specific issues and one-line fixes.
+
+json_description: |
+  {
+    "summary": "one-line verdict",
+    "scores": { "necessity": 0, "specificity": 0, "logic": 0, "code": 0, "hierarchy": 0 },
+    "issues": {
+      "necessity": [], "specificity": [], "logic": [], "code": [], "hierarchy": []
+    },
+    "recommendations": ["concrete fix tied to a specific variable or field"]
+  }
+
+  If no issues exist, set summary = "No major issues found", every score = 5, every issue list empty.
+
+# The fewshot example below is PIPA-specific; replace it when targeting another regulation
+fewshot: |
+  # Pattern — logic flaw: compliance_condition checks ['applicable'] instead of ['compliance']
+  Input:
+  {
+    "code": {
+      "applicable_condition": "BUSINESS_OUTSOURCES_PROCESSING",
+      "effect_code": "",
+      "compliance_condition": "LAW_A26_P1['applicable'] and LAW_A26_P2['applicable']"
+    },
+    "added_variables": []
+  }
+
+  Output:
+  {
+    "summary": "compliance_condition checks applicability instead of compliance.",
+    "scores": { "necessity": 5, "specificity": 5, "logic": 1, "code": 4, "hierarchy": 5 },
+    "issues": {
+      "necessity": [], "specificity": [], "code": [], "hierarchy": [],
+      "logic": ["compliance_condition uses ['applicable'] where ['compliance'] is required; violations of sub-paragraphs are masked."]
+    },
+    "recommendations": [
+      "Change compliance_condition to: LAW_A26_P1['compliance'] and LAW_A26_P2['compliance']."
+    ]
+  }
+
+user_message: |
+  [Existing variables]
+  {base_var_str}
+
+  [Target unit: {article_id}]
+  {target_article}
+
+  [Surrounding article]
+  {full_article}
+
+  [Cross-referenced articles]
+  {ref_texts}
+
+  [Schema to evaluate]
+  {pseudocodes_str}

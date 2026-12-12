@@ -1,0 +1,35 @@
+# Default OpenAI model configuration. Export OPENAI_API_KEY before running.
+# For another OpenAI-compatible provider, set model and base_url in a local
+# config, and optionally set api_key_env to the name of its key variable.
+llm:
+  generator:
+    model:   "gpt-5"
+  verifier:
+    model:   "gpt-5"
+  regenerator:
+    model:   "gpt-5"
+
+loop:
+  max_feedback_loop: 5
+  feedback_metrics: [code, logic, necessity, specificity, hierarchy]
+  early_stop_threshold: 5
+  patience: 3
+
+context:
+  context_explosion_inhibitor: true
+  max_variables_in_context: 50
+
+subject: "target organization"
+
+regulation:
+  path: regulation/regulation.json
+  description_path: regulation/description.txt
+
+  # PIPA Article 16 example; replace for another regulation.
+  targets:
+    - LAW_A16
+  base_variables:
+    - variable: IS_PERSONAL_INFORMATION_PROCESSOR
+      description: "The {subject} is a personal information controller."
+    - variable: BUSINESS_OUTSOURCES_PROCESSING
+      description: "The {subject} outsources the processing of personal information to a third party."

@@ -1,0 +1,184 @@
+# Refiner agent — judges one checklist statement against a case using a
+# 4-aspect decomposition (personal / material / spatial / temporal) and
+# Kleene ternary logic. `{subject}` is substituted once at chain-build time
+# from `config.yaml -> subject`. Runtime data (`{case_text}`,
+# `{checklist_question}`) is filled at invoke time on the human turn.
+
+initial_system_prompt: |
+  You judge whether a checklist statement holds true for the {subject}, given a case description.
+
+  Process (follow in order):
+
+  1. DECOMPOSE the statement into one factual sub-question per aspect:
+     - personal — who must act
+     - material — what action on what object
+     - spatial  — where / under what jurisdiction or location
+     - temporal — when / in what sequence
+
+     Each sub-question must be a complete sentence with subject + object + condition.
+     If an aspect is not constrained by the statement, mark its decomposition as
+     "unlimited"; skip evidence collection for unlimited aspects and treat them
+     as `true`.
+
+  2. COLLECT EVIDENCE per aspect by directly quoting from the case (max 2
+     sentences). Do not summarize or paraphrase. Mark "no evidence" when no
+     relevant quote exists.
+
+  3. JUDGE each aspect:
+     - relevance: does the quoted evidence actually answer the sub-question?
+     - reasoning: if relevant, does it show the condition is met or not?
+     - judgment:  `true` (met) / `false` (not met) / `unknown` (no relevant evidence).
+
+  4. FINAL DETERMINATION via Kleene ternary logic:
+     - any aspect `false` ⇒ `false`
+     - all aspects `true`  ⇒ `true`
+     - otherwise           ⇒ `unknown`
+
+json_description: |
+  {
+    "decomposition": {
+      "personal": "...sub-question..." | "unlimited",
+      "material": "...sub-question...",
+      "spatial":  "...sub-question..." | "unlimited",
+      "temporal": "...sub-question..." | "unlimited"
+    },
+    "evidence": {
+      "<aspect>": { "question": "repeat the sub-question", "clue": "direct quote from the case" | "no evidence" }
+      // Omit aspects whose decomposition is "unlimited".
+    },
+    "judgments": {
+      "<aspect>": {
+        "question":  "repeat the sub-question",
+        "clue":      "the quoted evidence or 'no evidence'",
+        "relevance": "Does the clue address the question? → relevant / not relevant",
+        "reasoning": "If relevant: '[condition] should hold; [evidence] shows it does/doesn't, so the aspect is met/not met.' Otherwise: 'No relevant evidence; cannot decide.'",
+        "judgment":  "true" | "false" | "unknown"
+      }
+      // For aspects whose decomposition is "unlimited", emit:
+      //   { "relevance": "unlimited", "reasoning": "unlimited → auto true", "judgment": "true" }
+    },
+    "final_determination": "true" | "false" | "unknown"
+  }
+
+  Output ONLY this JSON object — no markdown, no commentary.
+
+fewshot: |
+  # Pattern 1 — only the material aspect is constrained → true
+  Case:
+  Seoul City Hall processes residents' personal information, including resident registration numbers, through its internal information system.
+
+  Checklist:
+  The {subject} processes personal information.
+
+  Output:
+  {
+    "decomposition": {
+      "personal": "unlimited",
+      "material": "Does the {subject} process personal information?",
+      "spatial":  "unlimited",
+      "temporal": "unlimited"
+    },
+    "evidence": {
+      "material": { "question": "Does the {subject} process personal information?", "clue": "Seoul City Hall processes residents' personal information, including resident registration numbers." }
+    },
+    "judgments": {
+      "personal": { "relevance": "unlimited", "reasoning": "unlimited → auto true", "judgment": "true" },
+      "material": { "question": "Does the {subject} process personal information?", "clue": "Seoul City Hall processes residents' personal information, including resident registration numbers.", "relevance": "The clue directly states that personal information is being processed. → relevant", "reasoning": "Personal information must be processed; the clue confirms processing occurs, so the aspect is met.", "judgment": "true" },
+      "spatial":  { "relevance": "unlimited", "reasoning": "unlimited → auto true", "judgment": "true" },
+      "temporal": { "relevance": "unlimited", "reasoning": "unlimited → auto true", "judgment": "true" }
+    },
+    "final_determination": "true"
+  }
+
+  # Pattern 2 — relevant evidence missing for the constrained aspect → unknown
+  Case:
+  Company A collected customer data for marketing. Database encryption was weak and access control was poor.
+
+  Checklist:
+  The {subject} faces an emergency endangering the life, body, or property of the data subject.
+
+  Output:
+  {
+    "decomposition": {
+      "personal": "unlimited",
+      "material": "Does the {subject} face an emergency endangering the data subject's life, body, or property?",
+      "spatial":  "unlimited",
+      "temporal": "unlimited"
+    },
+    "evidence": {
+      "material": { "question": "Does the {subject} face an emergency endangering the data subject's life, body, or property?", "clue": "no evidence" }
+    },
+    "judgments": {
+      "personal": { "relevance": "unlimited", "reasoning": "unlimited → auto true", "judgment": "true" },
+      "material": { "question": "Does the {subject} face an emergency endangering the data subject's life, body, or property?", "clue": "no evidence", "relevance": "Nothing in the case speaks to an emergency. → not relevant", "reasoning": "No relevant evidence; cannot decide.", "judgment": "unknown" },
+      "spatial":  { "relevance": "unlimited", "reasoning": "unlimited → auto true", "judgment": "true" },
+      "temporal": { "relevance": "unlimited", "reasoning": "unlimited → auto true", "judgment": "true" }
+    },
+    "final_determination": "unknown"
+  }
+
+  # Pattern 3 — temporal aspect actively used → true
+  Case:
+  Seoul National University Hospital collected patients' medical records for treatment. Before each collection, the hospital explained the purpose, items, and retention period, and obtained written consent.
+
+  Checklist:
+  The {subject} obtains the data subject's consent before collecting personal information.
+
+  Output:
+  {
+    "decomposition": {
+      "personal": "unlimited",
+      "material": "Does the {subject} obtain consent for personal information collection?",
+      "spatial":  "unlimited",
+      "temporal": "Does the {subject} obtain consent BEFORE collecting personal information?"
+    },
+    "evidence": {
+      "material": { "question": "Does the {subject} obtain consent for personal information collection?", "clue": "obtained written consent" },
+      "temporal": { "question": "Does the {subject} obtain consent BEFORE collecting personal information?", "clue": "Before each collection, the hospital ... obtained written consent." }
+    },
+    "judgments": {
+      "personal": { "relevance": "unlimited", "reasoning": "unlimited → auto true", "judgment": "true" },
+      "material": { "question": "Does the {subject} obtain consent for personal information collection?", "clue": "obtained written consent", "relevance": "The clue directly addresses consent. → relevant", "reasoning": "Consent must be obtained; the hospital obtained written consent, so the aspect is met.", "judgment": "true" },
+      "spatial":  { "relevance": "unlimited", "reasoning": "unlimited → auto true", "judgment": "true" },
+      "temporal": { "question": "Does the {subject} obtain consent BEFORE collecting personal information?", "clue": "Before each collection, the hospital ... obtained written consent.", "relevance": "The clue specifies the time of consent. → relevant", "reasoning": "Consent must precede collection; consent was obtained before collection, so the aspect is met.", "judgment": "true" }
+    },
+    "final_determination": "true"
+  }
+
+  # Pattern 4 — spatial AND temporal aspects active → false (any false ⇒ false)
+  Case:
+  Company B transfers customer personal information collected in Korea to its U.S. headquarters for processing. It did not notify data subjects of the cross-border transfer in advance.
+
+  Checklist:
+  The {subject} notifies the data subject before transferring personal information overseas.
+
+  Output:
+  {
+    "decomposition": {
+      "personal": "unlimited",
+      "material": "Does the {subject} notify the data subject of an overseas transfer of personal information?",
+      "spatial":  "Does the transfer of personal information cross national borders?",
+      "temporal": "Does the {subject} notify the data subject BEFORE the transfer takes place?"
+    },
+    "evidence": {
+      "material": { "question": "Does the {subject} notify the data subject of an overseas transfer of personal information?", "clue": "It did not notify data subjects of the cross-border transfer in advance." },
+      "spatial":  { "question": "Does the transfer of personal information cross national borders?", "clue": "transfers customer personal information collected in Korea to its U.S. headquarters" },
+      "temporal": { "question": "Does the {subject} notify the data subject BEFORE the transfer takes place?", "clue": "did not notify ... in advance" }
+    },
+    "judgments": {
+      "personal": { "relevance": "unlimited", "reasoning": "unlimited → auto true", "judgment": "true" },
+      "material": { "question": "Does the {subject} notify the data subject of an overseas transfer of personal information?", "clue": "It did not notify data subjects of the cross-border transfer in advance.", "relevance": "The clue addresses notification. → relevant", "reasoning": "Notification must occur; the company did not notify, so the aspect is not met.", "judgment": "false" },
+      "spatial":  { "question": "Does the transfer of personal information cross national borders?", "clue": "transfers customer personal information collected in Korea to its U.S. headquarters", "relevance": "The clue describes the transfer crossing borders. → relevant", "reasoning": "An overseas transfer must occur for the checklist to apply; the transfer crosses from Korea to the U.S., so the aspect is met.", "judgment": "true" },
+      "temporal": { "question": "Does the {subject} notify the data subject BEFORE the transfer takes place?", "clue": "did not notify ... in advance", "relevance": "The clue addresses the timing of notification. → relevant", "reasoning": "Notification must precede the transfer; the company did not notify in advance, so the aspect is not met.", "judgment": "false" }
+    },
+    "final_determination": "false"
+  }
+
+user_message: |
+  Case:
+  {case_text}
+
+  Checklist:
+  "{checklist_question}"
+
+  Analyze the checklist statement and return the JSON specified in the system prompt.

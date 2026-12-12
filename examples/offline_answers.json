@@ -1,0 +1,11 @@
+{
+  "NOTICE_PROVIDED": {
+    "judgments": {
+      "personal": {"judgment": "true"},
+      "material": {"judgment": "false"},
+      "spatial": {"judgment": "true"},
+      "temporal": {"judgment": "true"}
+    },
+    "final_determination": "false"
+  }
+}

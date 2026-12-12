@@ -1,0 +1,14 @@
+PIPA Var_name guidance
+- Keep the `LAW_` prefix and copy the Korean hierarchy into ASCII segments using the `id` field’s numerals and counters exactly as printed. All articles (`조`) act as roots because higher tiers were pruned from `law.json`.
+- 조 (`제#조`) → `LAW_A{article}`. Example: `id "제15조"` → `LAW_A15`.
+- 항 (`제#조 제#항`) → append `_P{paragraph}` to the article block. Example: `id "제3조 제2항"` → `LAW_A3_P2`.
+- 호 (`제#조 제#호`) → append `_S{clause}`. Inserted clauses keep underscores plus their extra numerals, e.g., `id "제2조 제1의2호"` → `LAW_A2_S1_2`.
+- 목 (`제#조 제#호 {가,나,...}목`) → append `_I{letter}` using the Korean alphabet order (가→a, 나→b, 다→c, …). Example: `id "제2조 제1호 가목"` → `LAW_A2_S1_Ia`.
+- Numbers stay decimal even when the statute combines digits with the particle `의`; convert those positions into `_`-separated numerals such as `LAW_A28_4_P3` for `제28조의4 제3항`.
+
+Examples
+- `id "제15조"` → `LAW_A15`
+- `id "제3조 제2항"` → `LAW_A3_P2`
+- `id "제2조 제1호"` → `LAW_A2_S1`
+- `id "제2조 제1호 가목"` → `LAW_A2_S1_Ia`
+- `id "제28조의4 제3항"` → `LAW_A28_4_P3`

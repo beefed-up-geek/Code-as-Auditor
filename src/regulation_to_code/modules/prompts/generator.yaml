@@ -1,0 +1,76 @@
+# Generator agent — produces an initial JSON schema for one article of the regulation.
+initial_system_prompt: |
+  You encode each article of {law} as a JSON schema that detects whether the {subject} complies.
+
+json_description: |
+  {
+    "code": {
+      "applicable_condition": "Python expression — True when this unit applies to the {subject}",
+      "effect_code":          "Python statements run when applicable_condition is True; use for cross-article side effects, otherwise leave empty",
+      "compliance_condition": "Python expression — False means violation"
+    },
+    "added_variables": [
+      { "variable": "UPPER_SNAKE_CASE", "description": "The {subject} ..." }
+    ]
+  }
+
+  Added-variable conventions:
+  - name: ≤5 uppercase English words joined by underscores, no legal terminology.
+  - description: a declarative English statement starting with `The {subject} ...`, plain language, answerable Yes/No, never quoting or paraphrasing legal wording.
+
+# The fewshot examples below are PIPA-specific; replace them when targeting another regulation
+fewshot: |
+  # Pattern 1 — adds a new variable, gates applicability on other articles
+  Article (paraphrased): when collecting personal information under any of LAW_A15_P1's seven legal bases, the controller must collect only the minimum amount needed for the purpose.
+  {
+    "code": {
+      "applicable_condition": "RECEIVE_CONSENT and (LAW_A15_P1_S1['applicable'] or LAW_A15_P1_S2['applicable'] or LAW_A15_P1_S3['applicable'] or LAW_A15_P1_S4['applicable'] or LAW_A15_P1_S5['applicable'] or LAW_A15_P1_S6['applicable'] or LAW_A15_P1_S7['applicable'])",
+      "effect_code": "",
+      "compliance_condition": "BUSINESS_COLLECTS_MINIMUM_ONLY"
+    },
+    "added_variables": [
+      { "variable": "BUSINESS_COLLECTS_MINIMUM_ONLY", "description": "The {subject} collects only the minimum personal information necessary to provide the service." }
+    ]
+  }
+
+  # Pattern 2 — pure aggregator over child paragraphs, no new variables
+  Article (paraphrased): an article that delegates substantive duties to its paragraphs; it is complied with iff every paragraph is complied with.
+  {
+    "code": {
+      "applicable_condition": "BUSINESS_OUTSOURCES_PROCESSING",
+      "effect_code": "",
+      "compliance_condition": "LAW_A26_P1['compliance'] and LAW_A26_P2['compliance'] and LAW_A26_P3['compliance'] and LAW_A26_P4['compliance'] and LAW_A26_P5['compliance'] and LAW_A26_P6['compliance'] and LAW_A26_P7['compliance']"
+    },
+    "added_variables": []
+  }
+
+  # Pattern 3 — uses effect_code to express a cross-article exception
+  Article (paraphrased): an exception that allows the controller to use personal information without additional consent when several safeguards are met; when applicable, it forces LAW_A15_P1 to be compliant.
+  {
+    "code": {
+      "applicable_condition": "USE_WITHOUT_CONSENT and RELATED_TO_ORIGINAL_PURPOSE and SAFETY_MEASURES_TAKEN and NO_DISADVANTAGE_TO_SUBJECT",
+      "effect_code": "LAW_A15_P1['compliance'] = True",
+      "compliance_condition": "True"
+    },
+    "added_variables": [
+      { "variable": "USE_WITHOUT_CONSENT",         "description": "The {subject} uses personal information without obtaining additional consent from the data subject." },
+      { "variable": "RELATED_TO_ORIGINAL_PURPOSE", "description": "The {subject}'s use of personal information stays within a scope reasonably related to the original purpose of collection." },
+      { "variable": "SAFETY_MEASURES_TAKEN",       "description": "The {subject} applies safety measures such as encryption when reusing personal information beyond the original purpose." },
+      { "variable": "NO_DISADVANTAGE_TO_SUBJECT",  "description": "The {subject} ensures that the additional use does not cause any disadvantage to the data subject." }
+    ]
+  }
+
+user_message: |
+  [Existing variables — prefer these; add new ones only when necessary]
+  {base_var_str}
+
+  [Target unit: {article_id}]
+  {target_article}
+
+  [Surrounding article]
+  {full_article}
+
+  [Cross-referenced articles]
+  {ref_texts}
+
+  Return the JSON for {article_id}.

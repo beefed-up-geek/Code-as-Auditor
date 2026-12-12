@@ -1,0 +1,1 @@
+Synthetic example: A toy service collects an email address but provides no notice.

@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.env
+.env.*
+*.local.yaml
+artifacts/
+/code.py
+/code.txt
+/examples/offline_scaffold.txt

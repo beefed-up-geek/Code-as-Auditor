@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/code-as-auditor-logo.png" width="112" alt="Code-as-Auditor logo"></p>
+
 # Code-as-Auditor
 
 **Executable Compliance Reasoning via Regulation-to-Code** · CIKM 2026
@@ -8,8 +10,37 @@ Jisoo Kim, Taeyoon Kwack, Jinwoo Jang, Woo Kyung Kim, and Honguk Woo
 
 This research implementation converts a regulation into an executable compliance scaffold, then evaluates a case against that scaffold. It is a worked implementation, not a legal determination or a turnkey reproduction of all the paper's tables.
 
-1. **Regulation-to-code.** Generator, verifier and regenerator roles build and check per-article schemas. The pipeline renders them as a Python scaffold with checklist variables.
-2. **Case-grounded checklist refinement.** The refiner evaluates each checklist item against the case along personal, material, spatial and temporal dimensions. The runner deterministically combines these judgments with three-valued logic and uses the scaffold to produce predicted violations.
+## Method
+
+```mermaid
+flowchart LR
+    R["Local regulation tree"] --> G["Generate, verify, refine"]
+    G --> C["Executable rule scaffold"]
+    C --> Q["Ground checklist in case evidence"]
+    E["Case description"] --> Q
+    Q --> V["Execute rules and report predicted violations"]
+```
+
+1. **Regulation-to-code** ([paper Fig. 2: overview](https://arxiv.org/html/2609.19199v1/overview.png), [paper §3.1 / Fig. 3: rule template](https://arxiv.org/html/2609.19199v1#S3.SS1)). The generator proposes an article-level rule, and the verifier and regenerator check and revise it. The template separates **when the provision applies**, **what satisfies it**, and **what follows from that decision**. The pipeline renders these rules as executable Python with named checklist variables.
+2. **Case-grounded checklist refinement** ([paper Fig. 4](https://arxiv.org/html/2609.19199v1/images/checklist_reformulation.png)). The refiner turns abstract checklist items into evidence questions about **who**, **what**, **where**, and **when**. The runner combines their true, false, or unknown judgments and executes the rule scaffold. For example, evidence that a disclosure occurred does not by itself establish that it occurred on time.
+
+The figures containing worked regulatory examples are linked to the paper rather than copied into this repository.
+
+## Evaluation highlights
+
+**Fig. 5 · PIPA benchmark composition.** The paper evaluates 406 decisions from Korea's Personal Information Protection Commission. The charts show the distribution of respondent types and violation categories, not individual case records.
+
+<p align="center"><img src="assets/paper/figure-05-dataset.png" width="370" alt="Aggregate breakdown of PIPA respondent types and violation categories"></p>
+
+**Fig. 6 · Self-verification depth.** In the paper's loop-depth experiment, F1 generally improves before leveling off around ten iterations. By fourteen iterations it falls, especially on GDPR and PIPA.
+
+<p align="center"><img src="assets/paper/figure-06-verification.png" width="690" alt="F1 versus maximum self-verification depth for EU AI Act, GDPR, and PIPA"></p>
+
+**Fig. 8 · Component ablation.** The experiment compares the full framework with versions that remove checklist refinement, the code template, or self-verification. Removing the template particularly hurts PIPA F1 in this comparison.
+
+<p align="center"><img src="assets/paper/figure-08-ablation.png" width="690" alt="F1 results for the full framework and component ablations across three regulations"></p>
+
+The plots are from the [paper's arXiv version](https://arxiv.org/html/2609.19199v1), not measurements from the demo below.
 
 ## Install
 

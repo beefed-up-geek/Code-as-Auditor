@@ -4,8 +4,6 @@
 
 **Executable Compliance Reasoning via Regulation-to-Code** · CIKM 2026
 
-Jisoo Kim, Taeyoon Kwack, Jinwoo Jang, Woo Kyung Kim, and Honguk Woo
-
 [ACM paper](https://doi.org/10.1145/3799682.3840569) · [arXiv preprint](https://arxiv.org/abs/2609.19199) · [Citation](#citation)
 
 This research implementation converts a regulation into an executable compliance scaffold, then evaluates a case against that scaffold. It is a worked implementation, not a legal determination or a turnkey reproduction of all the paper's tables.
@@ -90,14 +88,4 @@ The case is synthetic, and no particular legal outcome is asserted for this onli
 
 ## Citation
 
-```bibtex
-@inproceedings{kim2026codeasauditor,
-  author    = {Kim, Jisoo and Kwack, Taeyoon and Jang, Jinwoo and Kim, Woo Kyung and Woo, Honguk},
-  title     = {Code-as-Auditor: Executable Compliance Reasoning via Regulation-to-Code},
-  booktitle = {Proceedings of the 35th ACM International Conference on Information and Knowledge Management},
-  year      = {2026},
-  publisher = {Association for Computing Machinery},
-  doi       = {10.1145/3799682.3840569},
-  url       = {https://doi.org/10.1145/3799682.3840569}
-}
-```
+If you use this work, please cite [Code-as-Auditor: Executable Compliance Reasoning via Regulation-to-Code](https://doi.org/10.1145/3799682.3840569), CIKM 2026. For BibTeX, use **Export Citation** on the ACM paper page.

@@ -26,21 +26,13 @@ flowchart LR
 
 The figures containing worked regulatory examples are linked to the paper rather than copied into this repository.
 
-## Evaluation highlights
+## PIPA evaluation dataset
 
 **Fig. 5 · PIPA benchmark composition.** The paper evaluates 406 decisions from Korea's Personal Information Protection Commission. The charts show the distribution of respondent types and violation categories, not individual case records.
 
 <p align="center"><img src="assets/paper/figure-05-dataset.png" width="370" alt="Aggregate breakdown of PIPA respondent types and violation categories"></p>
 
-**Fig. 6 · Self-verification depth.** In the paper's loop-depth experiment, F1 generally improves before leveling off around ten iterations. By fourteen iterations it falls, especially on GDPR and PIPA.
-
-<p align="center"><img src="assets/paper/figure-06-verification.png" width="690" alt="F1 versus maximum self-verification depth for EU AI Act, GDPR, and PIPA"></p>
-
-**Fig. 8 · Component ablation.** The experiment compares the full framework with versions that remove checklist refinement, the code template, or self-verification. Removing the template particularly hurts PIPA F1 in this comparison.
-
-<p align="center"><img src="assets/paper/figure-08-ablation.png" width="690" alt="F1 results for the full framework and component ablations across three regulations"></p>
-
-The plots are from the [paper's arXiv version](https://arxiv.org/html/2609.19199v1), not measurements from the demo below.
+Source: [Code-as-Auditor, Fig. 5](https://arxiv.org/html/2609.19199v1#S4).
 
 ## Install
 

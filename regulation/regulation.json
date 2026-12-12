@@ -1,48 +1,36 @@
 {
-  "name": "PIPA",
-  "display_name": "PIPA (Personal Information Protection Act)",
+  "name": "toy_notice",
+  "display_name": "Synthetic Notice Rule",
   "articles": [
     {
-      "id": "제16조",
-      "var_name": "LAW_A16",
-      "class": "조",
-      "title": "개인정보의 수집 제한",
+      "id": "Article 1",
+      "var_name": "LAW_A1",
+      "class": "article",
+      "title": "Toy notice rule",
       "content": "",
       "references": [],
       "children": [
         {
-          "id": "제16조 제1항",
-          "var_name": "LAW_A16_P1",
-          "class": "항",
+          "id": "Article 1 (1)",
+          "var_name": "LAW_A1_1",
+          "class": "paragraph",
           "title": "",
-          "content": "개인정보처리자는 제15조제1항 각 호의 어느 하나에 해당하여 개인정보를 수집하는 경우에는 그 목적에 필요한 최소한의 개인정보를 수집하여야 한다. 이 경우 최소한의 개인정보 수집이라는 입증책임 은 개인정보처리자가 부담한다.",
+          "content": "In this invented example, a demo service must show a collection notice before requesting an email address.",
           "references": [
-            "LAW_A15",
-            "DECREE_A42_6"
-          ],
-          "children": []
-        },
-        {
-          "id": "제16조 제2항",
-          "var_name": "LAW_A16_P2",
-          "class": "항",
-          "title": "",
-          "content": "개인정보처리자는 정보주체의 동의를 받아 개인정보를 수집하는 경우 필요한 최소한의 정보 외의 개인정보 수 집에는 동의하지 아니할 수 있다는 사실을 구체적으로 알리고 개인정보를 수집하여야 한다.",
-          "references": [],
-          "children": []
-        },
-        {
-          "id": "제16조 제3항",
-          "var_name": "LAW_A16_P3",
-          "class": "항",
-          "title": "",
-          "content": "개인정보처리자는 정보주체가 필요한 최소한의 정보 외의 개인정보 수집에 동의하지 아니한다는 이유로 정보주 체에게 재화 또는 서비스의 제공을 거부하여서는 아니 된다.",
-          "references": [
-            "DECREE_A42_6"
+            "LAW_A2"
           ],
           "children": []
         }
       ]
+    },
+    {
+      "id": "Article 2",
+      "var_name": "LAW_A2",
+      "class": "article",
+      "title": "Toy definition",
+      "content": "In this invented example, a notice is a short message explaining why the demo service requests an email address.",
+      "references": [],
+      "children": []
     }
   ]
 }

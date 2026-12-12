@@ -25,11 +25,6 @@ regulation:
   path: regulation/regulation.json
   description_path: regulation/description.txt
 
-  # PIPA Article 16 example; replace for another regulation.
-  targets:
-    - LAW_A16
-  base_variables:
-    - variable: IS_PERSONAL_INFORMATION_PROCESSOR
-      description: "The {subject} is a personal information controller."
-    - variable: BUSINESS_OUTSOURCES_PROCESSING
-      description: "The {subject} outsources the processing of personal information to a third party."
+  # Invented example. See regulation/README.md for real inputs.
+  targets: [LAW_A1]
+  base_variables: []

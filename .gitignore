@@ -9,3 +9,6 @@ artifacts/
 /code.py
 /code.txt
 /examples/offline_scaffold.txt
+
+# Locally prepared regulatory inputs (never commit these files).
+/regulation/local/

@@ -42,14 +42,14 @@ Set `OPENAI_API_KEY` in your environment; do not put credentials in tracked file
 ```bash
 mkdir -p artifacts
 
-# Stage 1: generate a scaffold from the bundled PIPA Article 16 example.
-python -m src.regulation_to_code --output artifacts/pipa_a16.py
+# Stage 1: generate a scaffold from the bundled synthetic regulation.
+python -m src.regulation_to_code --output artifacts/synthetic_notice.py
 
 # Review the generated Python before executing it. Then run Stage 2:
 python -m src.case_grounded_checklist_refinement \
-  --code artifacts/pipa_a16.py \
+  --code artifacts/synthetic_notice.py \
   --case-file examples/offline_case.txt \
-  --report artifacts/pipa_a16-report.json
+  --report artifacts/synthetic_notice-report.json
 ```
 
 The case is synthetic, and no particular legal outcome is asserted for this online run. Use `--case-text` for inline text instead of `--case-file`, and `--help` for all flags. `scripts/demo.ipynb` walks through the same two stages. For an offline stage 2 run, `--answers` must cover every checklist variable; any missing judgment requires the configured model.
@@ -60,7 +60,7 @@ The case is synthetic, and no particular legal outcome is asserted for this onli
 
 - `src/regulation_to_code/`: stage 1, including prompts and Python renderer.
 - `src/case_grounded_checklist_refinement/`: stage 2, including prompts, aggregation and report generation.
-- `regulation/`: sample PIPA Article 16 tree and domain description; the project-root-relative config also selects the target articles. Refer to the [official Korean statute](https://www.law.go.kr/lsInfoP.do?lsId=011357&ancYnChk=0#0000) for current text.
+- `regulation/`: invented JSON tree and format example. For the EU AI Act, GDPR or Korean PIPA, [get the official text and prepare a local JSON tree and description](regulation/README.md). Processed real regulation text is not distributed.
 - `examples/`, `scripts/`, `tests/`: synthetic offline example, demonstration notebook and smoke tests.
 - `pipa_evaluation_dataset/`: data provenance and release status. The PIPA case corpus is not included in a clean distribution without a separate release review.
 - For research benchmarks, consult the [paper](https://arxiv.org/abs/2609.19199) and [PrivaCI-Bench](https://github.com/HKUST-KnowComp/PrivaCI-Bench), including its terms. This snapshot does not include end-to-end scripts for all of the reported experiments.

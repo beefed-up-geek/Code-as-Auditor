@@ -88,4 +88,14 @@ The case is synthetic, and no particular legal outcome is asserted for this onli
 
 ## Citation
 
-If you use this work, please cite [Code-as-Auditor: Executable Compliance Reasoning via Regulation-to-Code](https://doi.org/10.1145/3799682.3840569), CIKM 2026. For BibTeX, use **Export Citation** on the ACM paper page.
+If you use this work, please cite [Code-as-Auditor: Executable Compliance Reasoning via Regulation-to-Code](https://doi.org/10.1145/3799682.3840569), CIKM 2026.
+
+```bibtex
+@inproceedings{kim2026code,
+  title={Code-as-Auditor: Executable Compliance Reasoning via Regulation-to-Code},
+  author={Kim, Jisoo and Kwack, Taeyoon and Jang, Jinwoo and Kim, Woo Kyung and Woo, Honguk},
+  booktitle={Proceedings of the 35th ACM International Conference on Information and Knowledge Management},
+  pages={2150--2161},
+  year={2026}
+}
+```
